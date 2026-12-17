@@ -1,9 +1,10 @@
-require:
+plugins:
   - rubocop-performance
   - rubocop-rspec
 
 AllCops:
-  TargetRubyVersion: 3.0.1
+  TargetRubyVersion: 3.3
+  SuggestExtensions: false
   NewCops: enable
   Exclude:
     - '.git/**/*'
@@ -80,12 +81,8 @@ Lint/Debugger:
   Exclude:
     - 'RakeFile'
 
-# A calculated magnitude based on number of assignments, branches, and
-#   conditions.
-# NOTE: This is temporarily disabled until we can eliminate existing Rubocop
-#   complaints
 Metrics/AbcSize:
-  Enabled: false
+  Enabled: true
 
 # Avoid long blocks with many lines.
 Metrics/BlockLength:
@@ -116,9 +113,6 @@ Layout/LineLength:
 # Avoid methods longer than 15 lines of code.
 Metrics/MethodLength:
   Max: 20
-  AllowedMethods:
-    - swagger_path
-    - operation
 
 
 # A complexity metric geared towards measuring complexity for a human reader.
@@ -153,7 +147,7 @@ Style/FrozenStringLiteralComment:
 
 # Check for conditionals that can be replaced with guard clauses
 Style/GuardClause:
-  Enabled: false
+  Enabled: true
 
 Style/MixinUsage:
   Exclude:

@@ -1,3 +1,22 @@
+### 4.0.0 [Unreleased]
+
+Breaking changes
+
+- Require CRuby 3.3, 3.4, or 4.0 and ImmutableStructEx 2.x.
+- Raise `ArgumentError` for duplicate flattened keys and cyclic hashes.
+  Duplicate keys previously overwrote existing values.
+- Reject `false` as an option set and require namespaces to be symbols or `nil`.
+- Remove Active Support as a runtime dependency. Declare it directly if your
+  application uses its extensions.
+
+Changes
+
+- Keep the existing flat keys, metadata, and option precedence for valid input.
+- Refresh development dependencies, remove SimpleCov and Pry, and use IRB for
+  the development console.
+- Test the three supported Ruby series on Linux, macOS, and Windows. Audit the
+  frozen bundle and verify the public package contents in CI.
+
 ### 3.0.8 [2024-08-09]
 
 Changes

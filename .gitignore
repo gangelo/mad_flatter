@@ -18,3 +18,14 @@
 
 scratch.rb
 readme.txt
+
+# Local development files
+.env
+.env.*
+/.agents/
+/.codex/
+/.claude/
+/docs/ai/
+AGENTS.md
+CLAUDE.md
+*.bak

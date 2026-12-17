@@ -8,12 +8,24 @@ RSpec.describe MadFlatter::Service do
   let(:options) { nil }
 
   describe '#initialize' do
+    it 'applies validation defined by the service subclass before storing options' do
+      restricted_service = Class.new(described_class) do
+        def validate_options!(options:)
+          super
+          raise ArgumentError, 'namespace is reserved' if options[:namespace] == :reserved
+        end
+      end
+
+      expect { restricted_service.new(options: { namespace: :reserved }) }
+        .to raise_error(ArgumentError, 'namespace is reserved')
+      expect(restricted_service.new(options: { namespace: :team }).options.namespace).to eq(:team)
+    end
+
     context 'when the options argument is nil' do
       it_behaves_like 'no error is raised'
 
       it 'uses the default options' do
-        expected_options = MadFlatter::Options.with_defaults(options)
-        expect(subject.options).to eq expected_options
+        expect(subject.options.to_h).to eq(namespace: nil, metadata: false)
       end
     end
 
@@ -73,7 +85,7 @@ RSpec.describe MadFlatter::Service do
         let(:hash) { { a: { b: { c: :abc } } } }
         let(:options) { { metadata: true } }
 
-        it 'the options passed to #initialize are used' do
+        it 'uses constructor options without a per-call override' do
           expected_hash = {
             a_b_c: {
               metadata: {
@@ -83,7 +95,7 @@ RSpec.describe MadFlatter::Service do
               value: :abc
             }
           }
-          expect(subject.execute(hash: hash, options: options)).to \
+          expect(subject.execute(hash: hash)).to \
             eq expected_hash
         end
 
@@ -100,9 +112,8 @@ RSpec.describe MadFlatter::Service do
       let (:options) { nil }
 
       it 'uses the default options' do
-        expected_options = MadFlatter::Options.with_defaults(options)
-        subject.execute(hash: hash, options: options)
-        expect(subject.options).to eq expected_options
+        expect(subject.execute(hash: hash, options: options)).to eq(a_b_c: :abc)
+        expect(subject.options.to_h).to eq(namespace: nil, metadata: false)
       end
     end
   end
