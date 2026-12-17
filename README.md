@@ -1,19 +1,17 @@
 # MadFlatter
 
-[![GitHub version](http://badge.fury.io/gh/gangelo%2Fmad_flatter.svg?refresh=4)](https://badge.fury.io/gh/gangelo%2Fmad_flatter)
+[![Ruby](https://github.com/gangelo/mad_flatter/actions/workflows/ruby.yml/badge.svg)](https://github.com/gangelo/mad_flatter/actions/workflows/ruby.yml)
 
-[![Gem Version](https://badge.fury.io/rb/mad_flatter.svg?refresh=4)](https://badge.fury.io/rb/mad_flatter)
+[![Gem Version](https://badge.fury.io/rb/mad_flatter.svg)](https://rubygems.org/gems/mad_flatter)
 
-[![](http://ruby-gem-downloads-badge.herokuapp.com/mad_flatter?type=total)](http://www.rubydoc.info/gems/mad_flatter/)
-[![Documentation](http://img.shields.io/badge/docs-rdoc.info-blue.svg)](http://www.rubydoc.info/gems/mad_flatter/)
+[![Documentation](https://img.shields.io/badge/docs-rubydoc.info-blue.svg)](https://www.rubydoc.info/gems/mad_flatter/)
 
 [![Report Issues](https://img.shields.io/badge/report-issues-red.svg)](https://github.com/gangelo/mad_flatter/issues)
 
 [![License](http://img.shields.io/badge/license-MIT-yellowgreen.svg)](#license)
 
-mad_flatter is a Ruby gem that takes a Ruby `Hash` and flattens the Hash keys to create a new Hash with unique Hash keys; that is, embedded Hashes use their
-respective keys as namespaces to create unique keys across the entire Hash.
-For example:
+MadFlatter flattens a nested Ruby `Hash` into a new hash. It joins each leaf's
+path with underscores and uses the resulting symbols as keys.
 
 ```ruby
 user0 = {
@@ -35,7 +33,8 @@ result0 = MadFlatter::Service.new.execute(hash: user0)
 }
 ```
 
-The `:namespace` option may be used to append to all Hash keys, to ensure that all Hash keys are unique across multiple Hashes with the same structure. For example:
+Use the `:namespace` option to prefix every output key. This lets you combine
+flattened results from hashes with the same structure.
 
 ```ruby
 # Continuing from the above example...
@@ -129,6 +128,25 @@ New Hash key/value:
 	best_cake_options_cherries => "false"
 ```
 
+Only hashes are traversed. Arrays and scalar values, including `nil` and
+`false`, are kept as leaves. Empty nested hashes contribute no keys. Leaf
+objects retain their original references. With metadata enabled, `:dig` and
+`:key` preserve the original path and key types.
+
+Constructor options become the defaults for a service. An individual
+`execute` call can override them, including `metadata: false` or
+`namespace: nil` to clear a prefix. The next call still uses the constructor
+defaults. A namespace must be a symbol or `nil`.
+
+If different paths produce the same key, MadFlatter raises `ArgumentError`
+with that key. For example, `{ a_b: 1, a: { b: 2 } }` would produce `:a_b`
+twice. Cyclic hashes also raise `ArgumentError`. A shared nested hash may
+still appear at multiple independent paths.
+
+When you pass an accumulator to `load_hash_info`, results are added only
+after the traversal succeeds. Overrides of `load_hash_info` still run for
+nested hashes.
+
 ## Installation
 
 Add this line to your application's Gemfile:
@@ -145,15 +163,49 @@ Or install it yourself as:
 
     $ gem install mad_flatter
 
+## Compatibility
+
+Version 4.0 supports CRuby 3.3, 3.4, and 4.0 (`>= 3.3`, `< 4.1`) and uses
+`immutable_struct_ex` 2.x for option records. Active Support is no longer a
+dependency. Applications that use its extensions should declare and load
+Active Support directly.
+
 ## Development
 
-After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake spec` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
+The development default is Ruby 4.0.10. Run the checks from the repository root.
 
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and the created tag, and push the `.gem` file to [rubygems.org](https://rubygems.org).
+```shell
+bin/setup
+bundle exec rake
+bundle exec bundle-audit check --update
+bundle exec yard doc --no-output --no-save
+```
+
+`bin/console` opens an IRB session with MadFlatter loaded. CI runs tests and
+lint on Linux, macOS, and Windows for each supported Ruby series.
+
+## Releasing
+
+After review and merge, wait for the full matrix on the release commit to pass.
+Build and inspect the package from the repository root.
+
+```shell
+gem build mad_flatter.gemspec --output /tmp/mad_flatter.gem
+ruby script/check_package.rb /tmp/mad_flatter.gem
+```
+
+The gemspec lists the release files explicitly. The package check also
+requires every archive entry to be tracked in Git.
+
+Verify the package from an isolated installation. Tag the green release commit
+with an annotated `vVERSION` tag and publish the approved package to
+[RubyGems](https://rubygems.org). Verify the download and record its publication
+date, tag, release commit, and SHA-256 checksum in the changelog.
 
 ## Contributing
 
-Bug reports and pull requests are welcome on GitHub at https://github.com/[USERNAME]/mad_flatter. This project is intended to be a safe, welcoming space for collaboration, and contributors are expected to adhere to the [code of conduct](https://github.com/[USERNAME]/mad_flatter/blob/main/CODE_OF_CONDUCT.md).
+Bug reports and pull requests are welcome on [GitHub](https://github.com/gangelo/mad_flatter).
+Contributors are expected to follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
@@ -161,4 +213,4 @@ The gem is available as open source under the terms of the [MIT License](https:/
 
 ## Code of Conduct
 
-Everyone interacting in the MadFlatter project's codebases, issue trackers, chat rooms and mailing lists is expected to follow the [code of conduct](https://github.com/[USERNAME]/mad_flatter/blob/main/CODE_OF_CONDUCT.md).
+Everyone interacting in the MadFlatter project's codebases, issue trackers, chat rooms and mailing lists is expected to follow the [code of conduct](CODE_OF_CONDUCT.md).

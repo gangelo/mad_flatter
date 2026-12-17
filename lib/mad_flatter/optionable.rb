@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require 'immutable_struct_ex'
 require_relative 'options'
 require_relative 'options_validatable'
 
@@ -18,6 +17,7 @@ module MadFlatter
     def options=(value)
       options_hash = value.to_h
 
+      # A service subclass can add rules that the record factory does not know about.
       validate_options! options: options_hash
 
       @options = Options.new(**options_hash)

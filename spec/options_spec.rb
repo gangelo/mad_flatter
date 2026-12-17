@@ -33,6 +33,11 @@ RSpec.describe MadFlatter::Options, type: :module do
       end
 
       it_behaves_like 'an error is raised'
+
+      it 'reports an unknown option even when its name matches a record method' do
+        expect { described_class.new(metadata: false, to_h: 123) }
+          .to raise_error(ArgumentError, /option keys were unrecognized.*:to_h/)
+      end
     end
 
     context 'when an option value is invalid' do
@@ -99,7 +104,22 @@ RSpec.describe MadFlatter::Options, type: :module do
   end
 
   describe '#with_defaults' do
-    it 'does something awesome'
+    it 'overrides false and nil while leaving the supplied defaults alone' do
+      defaults = { metadata: true, namespace: :stored }.freeze
+      options = described_class.with_defaults({ metadata: false, namespace: nil }, defaults:)
+
+      expect(options.to_h).to eq(metadata: false, namespace: nil)
+      expect(defaults).to eq(metadata: true, namespace: :stored)
+    end
+
+    it 'keeps the immutable options interface with supported keys' do
+      options = described_class.with_defaults({ namespace: :team })
+
+      expect(options.to_h).to eq(namespace: :team, metadata: false)
+      expect(options.namespace?).to eq(:team)
+      expect(options.metadata?).to be(false)
+      expect(options).not_to respond_to(:metadata=)
+    end
   end
 
   describe '#default' do
